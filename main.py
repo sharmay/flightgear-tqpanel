@@ -15,7 +15,7 @@ import sys
 import errno
 from socket import *
    
-host = "192.168.30.1"
+host = "127.0.0.1"
 outputline = "foo"
 port = 9009
 in_port = 9010
@@ -31,14 +31,14 @@ fg = False
 #try:
 #    host = Config.get('kivy', 'flightgear_ip')
 #except:
-#    print "no flightgear_ip entry in config.ini"
+#    print("no flightgear_ip entry in config.ini")
 #    host= 'localhost'
     
 
 #try:
 #    fg = FlightGear(host, telnet_port)
 #except:
-#    print "can't connet to telnet port ", telnet_port
+#    print("can't connet to telnet port ", telnet_port)
 
 
 # disabled due to race conditions:
@@ -53,14 +53,14 @@ def read_udp(dt):
             pass
     
     if (data):
-        print     "outputline:", outputline, len(outputline)
+        print(    "outputline:", outputline, len(outputline))
         #stripped =  outputline.strip( '\n' );
-        #print     "  stripped:", stripped, len(stripped)
-        print "rec.   new:", data, len(data)
+        #print(    "  stripped:", stripped, len(stripped))
+        print("rec.   new:", data, len(data))
         input_value = data.split(',')
             
         if (not(input_value[0] == panel.sbs)):
-            print "rec. speedbrakes"
+            print("rec. speedbrakes")
             panel.sbs=input_value[0]    #speedbrake
             panel.ids.spdbrk.value = 2.0 - float(panel.sbs)*2
             
@@ -74,7 +74,7 @@ def read_udp(dt):
         panel.ids.flaps.value = 4.0 - (float(panel.fs) * 4.0)
         
         panel.fovs=input_value[5]  #FOV zoom
-        print "fovs", panel.fovs
+        print("fovs", panel.fovs)
         panel.ids.zoom.value = 102 - (float(panel.fovs))
         #panel.pbs=input_value[6]    #parking brake
         if (input_value[6] == '1'):
@@ -114,9 +114,9 @@ class SettingsPopup(Popup):
         global host
         global address
         host = self.ids.ip.text
-        #print host, address
+        #print(host, address)
         addr = (host,port)
-        print "new UDP out connection:", addr
+        print("new UDP out connection:", addr)
         Config.set('kivy', 'flightgear_ip', host)
         Config.write()
         self.dismiss()
@@ -146,27 +146,27 @@ class MyPanelWidget(BoxLayout):
         p = SettingsPopup()
         p.ids.ip.text = host
         p.open()
-        print 'show_popup' , p.ids.ip.text
+        print('show_popup' , p.ids.ip.text)
         
 
     def read_telnet(self,path):
         if fg:
             val = fg[path]
-            print "read_telnet", path, val
+            print("read_telnet", path, val)
             return val
             
     def write_telnet(self, path, val):
         if fg:
             fg[path] = value
-            print "write_telnet", path, val
+            print("write_telnet", path, val)
 
 
         
     def send_spdbrk(self,*args):
-        #print self, type(self)
+        #print(self, type(self))
         slider = self.ids.spdbrk
         self.sbs = str((2 - slider.value)/2)
-        print 'spdbrk:', self.sbs
+        print('spdbrk:', self.sbs)
         self.udp_tx()
         
     def send_throttle(self,*args):
@@ -174,7 +174,7 @@ class MyPanelWidget(BoxLayout):
         t2 = self.ids.t2.value
         self.t1s = str(t1/100)
         self.t2s = str(t2/100)
-        print 'throttles:', self.t1s,self.t2s
+        print('throttles:', self.t1s,self.t2s)
         self.udp_tx()
       
     def send_flaps(self,*args):
@@ -191,12 +191,12 @@ class MyPanelWidget(BoxLayout):
         if (flaps == 0):
             out_flaps = 1.0
         self.fs = str(out_flaps)
-        print 'flaps:', self.fs
+        print('flaps:', self.fs)
         self.udp_tx()
         
     def send_etrim(self,*args):
         self.etrims = str((self.ids.etrim.value-50)/100)
-        print 'elev trim:', self.etrims
+        print('elev trim:', self.etrims)
         self.udp_tx()
         
         
@@ -208,7 +208,7 @@ class MyPanelWidget(BoxLayout):
         else:
             self.ids.gear.text = "Gear\nUP"
             self.gs="0"
-        print "gear", self.gear, self.gs
+        print("gear", self.gear, self.gs)
         self.udp_tx()
         
     def send_pb(self,*args):
@@ -216,9 +216,9 @@ class MyPanelWidget(BoxLayout):
         if (self.pb == 'down'):
             self.pbs = "1"
         else:
-            #print self.pb
+            #print(self.pb)
             self.pbs = "0"
-        print "park brk", self.pb , self.pbs
+        print("park brk", self.pb , self.pbs)
         self.udp_tx()
         
     def send_rev(self,*args):
@@ -227,7 +227,7 @@ class MyPanelWidget(BoxLayout):
             self.revs = "1"
         else:
             self.revs = "0"
-        print "reverser", self.rev , self.revs
+        print("reverser", self.rev , self.revs)
         self.udp_tx()
 
     def send_tb(self,*args):
@@ -244,7 +244,7 @@ class MyPanelWidget(BoxLayout):
             self.tbrs = "0"
                   
             
-        print "Toe Brakes", self.tbls, self.tbrs
+        print("Toe Brakes", self.tbls, self.tbrs)
         self.udp_tx()        
         
 
@@ -252,7 +252,7 @@ class MyPanelWidget(BoxLayout):
         #global fov
         self.fov[self.view] = self.ids.zoom.value
         self.fovs = str(int(102-(self.fov[self.view])))
-        print "view:" ,self.view, "fov:", self.fovs
+        print("view:" ,self.view, "fov:", self.fovs)
         self.udp_tx()
         
     def send_view(self,*args):
@@ -263,13 +263,13 @@ class MyPanelWidget(BoxLayout):
             self.view=0
         self.ids.zoom.value = self.fov[self.view]
         self.views = str(self.view)
-        print "view:", self.views
+        print("view:", self.views)
         self.udp_tx()
         
     def reset_view(self,*args):
         self.view=0
         self.views = str(self.view)
-        print "reset_view", self.views
+        print("reset_view", self.views)
         self.udp_tx()
         
         
@@ -290,11 +290,11 @@ class MyPanelWidget(BoxLayout):
                   self.gs   +","+\
                   self.views+"\n"
                   
-        print outputline
+        print(outputline)
         try:
             UDPSock.sendto(outputline,addr)
         except:
-            print "can't connet to udp out port ", addr
+            print("can't connet to udp out port ", addr)
 
             
         
@@ -309,7 +309,7 @@ class Panel(App):
         panel = MyPanelWidget()
         #popup.open()
         #insock.bind(('', in_port)) 
-        #print "linstening on port ", in_port
+        #print("linstening on port ", in_port)
         #read_udp()
         #Clock.schedule_interval(read_udp, 1)
            

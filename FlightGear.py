@@ -1,8 +1,8 @@
-from telnetlib import Telnet
+from telnetlib3 import Telnet
 import sys
 import socket
 import re
-from string import split, join
+# from string import split, join
 import time
 
 __all__ = ["FlightGear"]
@@ -73,7 +73,7 @@ class FGTelnet(Telnet):
         (i,match,resp) = Telnet.expect(self, self.prompt, self.timeout)
         # Remove the terminating prompt.
         # Everything preceding it is the response.
-        return split(resp, '\n')[:-1]
+        return resp.split('\n')[:-1]
 
 class FlightGear:
     """FlightGear interface class.
@@ -97,9 +97,9 @@ class FlightGear:
     def __init__( self, host = 'localhost', port = 5500 ):
         try:
             self.telnet = FGTelnet(host,port)
-        except socket.error, msg:
+        except (socket.error, msg) as e:
             self.telnet = None
-            raise socket.error, msg
+            raise {e}
 
     def __del__(self):
         # Ensure telnet connection is closed cleanly.
@@ -110,7 +110,7 @@ class FlightGear:
         Where possible the value is converted to the equivalent Python type.
         """
         s = self.telnet.get(key)[0]
-        match = re.compile( '[^=]*=\s*\'([^\']*)\'\s*([^\r]*)\r').match( s )
+        match = re.compile( r'[^=]*=\s*\'([^\']*)\'\s*([^\r]*)\r').match( s )
         if not match:
             return None
         value,type = match.groups()
